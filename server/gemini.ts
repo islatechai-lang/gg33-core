@@ -62,19 +62,19 @@ export async function generateWithFallback(prompt: string): Promise<string> {
   }
 }
 
-// Helper function to clean JSON response from Gemini
+// Helper function to clean and extract JSON response from any AI model
 function cleanJsonResponse(rawText: string): string {
-  let cleanJson = rawText.trim();
-  if (cleanJson.startsWith('```json')) {
-    cleanJson = cleanJson.slice(7);
+  let text = rawText.trim();
+  const jsonBlockMatch = text.match(/```(?:json)?\s*([\s\S]*?)\s*```/);
+  if (jsonBlockMatch) {
+    return jsonBlockMatch[1].trim();
   }
-  if (cleanJson.startsWith('```')) {
-    cleanJson = cleanJson.slice(3);
+  const firstBrace = text.indexOf('{');
+  const lastBrace = text.lastIndexOf('}');
+  if (firstBrace !== -1 && lastBrace !== -1 && lastBrace > firstBrace) {
+    return text.slice(firstBrace, lastBrace + 1).trim();
   }
-  if (cleanJson.endsWith('```')) {
-    cleanJson = cleanJson.slice(0, -3);
-  }
-  return cleanJson.trim();
+  return text;
 }
 
 export interface UserNumerologyProfile {

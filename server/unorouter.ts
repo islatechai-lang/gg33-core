@@ -2,7 +2,9 @@ import { execFile, spawn } from "child_process";
 
 const UNOROUTER_API_KEY = process.env.UNOROUTER_API_KEY || "sk-UE7RO864vd28guRe8sGAp3W6HfsiZgG3ktSNwlZHrNH9k21C";
 const UNOROUTER_ENDPOINT = process.env.UNOROUTER_ENDPOINT || "https://api.unorouter.com/v1/chat/completions";
-export const UNOROUTER_MODEL = process.env.UNOROUTER_MODEL || "deepseek-v4.1-flash:free";
+export const UNOROUTER_MODEL = process.env.UNOROUTER_MODEL || "k2-horizon:free";
+
+const CURL_BIN = process.platform === "win32" ? "curl.exe" : "curl";
 
 export interface UnorouterMessage {
   role: "system" | "user" | "assistant";
@@ -10,12 +12,12 @@ export interface UnorouterMessage {
 }
 
 /**
- * Execute request using curl as a resilient fallback for TLS environments
+ * Fallback to curl if native fetch has TLS or environment issues
  */
 function curlPost(payloadString: string): Promise<string> {
   return new Promise((resolve, reject) => {
     const child = execFile(
-      "curl.exe",
+      CURL_BIN,
       [
         "-s",
         "--tlsv1.2",
@@ -24,11 +26,13 @@ function curlPost(payloadString: string): Promise<string> {
         UNOROUTER_ENDPOINT,
         "-H", "Content-Type: application/json",
         "-H", `Authorization: Bearer ${UNOROUTER_API_KEY}`,
+        "-A", "curl/8.13.0",
         "-d", "@-",
       ],
-      { timeout: 30000, maxBuffer: 10 * 1024 * 1024 },
+      { timeout: 60000, maxBuffer: 10 * 1024 * 1024 },
       (err, stdout, stderr) => {
         if (err) {
+          console.error("[Unorouter curlPost Error]:", err, "stderr:", stderr);
           return reject(err);
         }
         resolve(stdout);
@@ -41,14 +45,15 @@ function curlPost(payloadString: string): Promise<string> {
 }
 
 /**
- * Call Unorouter with messages payload
+ * Call Unorouter with a specific model
  */
-export async function callUnorouter(
+async function callUnorouterWithModel(
+  model: string,
   messages: UnorouterMessage[],
   options: { temperature?: number; max_tokens?: number } = {}
 ): Promise<string> {
   const payload = {
-    model: UNOROUTER_MODEL,
+    model,
     messages,
     temperature: options.temperature ?? 0.7,
     max_tokens: options.max_tokens ?? 2048,
@@ -57,16 +62,18 @@ export async function callUnorouter(
   const payloadString = JSON.stringify(payload);
   let responseText = "";
 
-  // Attempt 1: Standard fetch
+  // Attempt 1: Standard fetch with Cloudflare-friendly headers and 60s timeout
   try {
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 15000);
+    const timeout = setTimeout(() => controller.abort(), 60000);
 
     const res = await fetch(UNOROUTER_ENDPOINT, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
         Authorization: `Bearer ${UNOROUTER_API_KEY}`,
+        "User-Agent": "curl/8.13.0",
+        Connection: "close",
       },
       body: payloadString,
       signal: controller.signal,
@@ -75,12 +82,11 @@ export async function callUnorouter(
 
     responseText = await res.text();
   } catch (fetchErr: any) {
-    // If standard fetch failed due to TLS/connection reset (e.g., Cloudflare on Windows), try curl
-    console.warn("[Unorouter] Fetch error, attempting curl transport...", fetchErr?.message);
+    console.warn(`[Unorouter:${model}] Fetch error, attempting curl transport...`, fetchErr?.message, fetchErr?.cause);
     try {
       responseText = await curlPost(payloadString);
     } catch (curlErr: any) {
-      throw new Error(`Unorouter connection failed: ${fetchErr?.message || fetchErr}`);
+      throw new Error(`Unorouter connection failed: ${curlErr?.message || fetchErr?.message || fetchErr}`);
     }
   }
 
@@ -109,14 +115,40 @@ export async function callUnorouter(
 }
 
 /**
- * Stream responses from Unorouter via Server-Sent Events (SSE)
+ * Call Unorouter with primary model and automatic fallback to secondary model
  */
-export async function* streamUnorouter(
+export async function callUnorouter(
+  messages: UnorouterMessage[],
+  options: { temperature?: number; max_tokens?: number } = {}
+): Promise<string> {
+  const models = [UNOROUTER_MODEL];
+  if (UNOROUTER_MODEL !== "deepseek-v4.1-flash:free") {
+    models.push("deepseek-v4.1-flash:free");
+  }
+
+  let lastError: any = null;
+  for (const model of models) {
+    try {
+      console.log(`[Unorouter] Attempting generation with model: ${model}`);
+      return await callUnorouterWithModel(model, messages, options);
+    } catch (err: any) {
+      console.warn(`[Unorouter] Generation with ${model} failed:`, err?.message || err);
+      lastError = err;
+    }
+  }
+  throw lastError || new Error("All Unorouter models failed");
+}
+
+/**
+ * Stream responses from Unorouter for a specific model
+ */
+async function* streamUnorouterWithModel(
+  model: string,
   messages: UnorouterMessage[],
   options: { temperature?: number; max_tokens?: number } = {}
 ): AsyncGenerator<string> {
   const payload = {
-    model: UNOROUTER_MODEL,
+    model,
     messages,
     temperature: options.temperature ?? 0.7,
     max_tokens: options.max_tokens ?? 2048,
@@ -133,6 +165,8 @@ export async function* streamUnorouter(
       headers: {
         "Content-Type": "application/json",
         Authorization: `Bearer ${UNOROUTER_API_KEY}`,
+        "User-Agent": "curl/8.13.0",
+        Connection: "close",
       },
       body: payloadString,
     });
@@ -175,11 +209,44 @@ export async function* streamUnorouter(
       }
     }
   } catch (err) {
-    console.warn("[Unorouter] Stream fetch error, falling back to curl stream...", err);
+    console.warn(`[Unorouter:${model}] Stream fetch error, falling back to curl stream...`, err);
   }
 
   // Fallback curl streaming
   yield* streamCurl(payloadString);
+}
+
+/**
+ * Stream responses from Unorouter with primary model and automatic fallback
+ */
+export async function* streamUnorouter(
+  messages: UnorouterMessage[],
+  options: { temperature?: number; max_tokens?: number } = {}
+): AsyncGenerator<string> {
+  const models = [UNOROUTER_MODEL];
+  if (UNOROUTER_MODEL !== "deepseek-v4.1-flash:free") {
+    models.push("deepseek-v4.1-flash:free");
+  }
+
+  let lastError: any = null;
+  for (const model of models) {
+    let hasYielded = false;
+    try {
+      console.log(`[Unorouter] Streaming with model: ${model}`);
+      for await (const token of streamUnorouterWithModel(model, messages, options)) {
+        hasYielded = true;
+        yield token;
+      }
+      return;
+    } catch (err: any) {
+      console.warn(`[Unorouter] Stream with ${model} failed:`, err?.message || err);
+      lastError = err;
+      if (hasYielded) {
+        throw err;
+      }
+    }
+  }
+  throw lastError || new Error("All Unorouter streaming models failed");
 }
 
 function streamCurl(payloadString: string): AsyncGenerator<string> {
@@ -188,7 +255,7 @@ function streamCurl(payloadString: string): AsyncGenerator<string> {
   const chunkQueue: string[] = [];
   let resolveNext: (() => void) | null = null;
 
-  const child = spawn("curl.exe", [
+  const child = spawn(CURL_BIN, [
     "-s",
     "-N",
     "--tlsv1.2",
@@ -197,6 +264,7 @@ function streamCurl(payloadString: string): AsyncGenerator<string> {
     UNOROUTER_ENDPOINT,
     "-H", "Content-Type: application/json",
     "-H", `Authorization: Bearer ${UNOROUTER_API_KEY}`,
+    "-A", "curl/8.13.0",
     "-d", "@-",
   ]);
 
