@@ -18,13 +18,15 @@ function curlPost(payloadString: string): Promise<string> {
       "curl.exe",
       [
         "-s",
+        "--tlsv1.2",
+        "--retry", "2",
         "-X", "POST",
         UNOROUTER_ENDPOINT,
         "-H", "Content-Type: application/json",
         "-H", `Authorization: Bearer ${UNOROUTER_API_KEY}`,
         "-d", "@-",
       ],
-      { timeout: 20000, maxBuffer: 10 * 1024 * 1024 },
+      { timeout: 30000, maxBuffer: 10 * 1024 * 1024 },
       (err, stdout, stderr) => {
         if (err) {
           return reject(err);
@@ -189,6 +191,8 @@ function streamCurl(payloadString: string): AsyncGenerator<string> {
   const child = spawn("curl.exe", [
     "-s",
     "-N",
+    "--tlsv1.2",
+    "--retry", "2",
     "-X", "POST",
     UNOROUTER_ENDPOINT,
     "-H", "Content-Type: application/json",
