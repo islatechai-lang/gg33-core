@@ -1,27 +1,28 @@
 import { GoogleGenAI } from "@google/genai";
 import { calculateNatalChart, generateChartSynthesis } from "../client/src/lib/astrologyCalculations";
-import { callUnorouter, streamUnorouter, UNOROUTER_MODEL, type UnorouterMessage } from "./unorouter";
 
-// Gemini AI integration for fallback numerology insights
+// Gemini AI integration for personalized numerology insights
 // Following @google/genai SDK pattern from integration blueprint
 const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY || "" });
 
-// Gemini Fallback Models configuration
-const GEMINI_MODELS = [
+// Model configuration with fallback
+// Model configuration with multi-level fallback
+const MODELS = [
   "gemini-3-flash-preview",
   "gemini-2.5-pro",
   "gemini-flash-latest"
 ];
 
-const PRIMARY_MODEL = GEMINI_MODELS[0];
+const PRIMARY_MODEL = MODELS[0];
 
-// Helper function to generate content with Gemini fallback models
-async function generateWithGeminiFallback(prompt: string): Promise<string> {
+// Helper function to generate content with automatic fallback
+// Helper function to generate content with automatic multi-level fallback
+export async function generateWithFallback(prompt: string): Promise<string> {
   let lastError: any;
 
-  for (const model of GEMINI_MODELS) {
+  for (const model of MODELS) {
     try {
-      console.log(`[Gemini Fallback] Attempting generation with ${model}...`);
+      console.log(`Attempting generation with ${model}...`);
       const response = await ai.models.generateContent({
         model: model,
         contents: prompt,
@@ -31,50 +32,32 @@ async function generateWithGeminiFallback(prompt: string): Promise<string> {
         throw new Error(`Empty response from model ${model}`);
       }
 
-      console.log(`[Gemini Fallback] Successfully generated with model ${model}`);
+      console.log(`Successfully generated with model ${model}`);
       return response.text;
     } catch (error) {
-      console.warn(`[Gemini Fallback] Model ${model} failed:`, error);
+      console.warn(`Model ${model} failed:`, error);
       lastError = error;
+      // Continue to next model in the list
     }
   }
 
-  console.error("All Gemini fallback models failed for content generation.");
+  console.error("All models failed for content generation.");
   throw lastError || new Error("All models failed");
 }
 
-// Master generation: Unorouter (deepseek-v4.1-flash:free) as primary, Gemini as resilient fallback
-export async function generateWithFallback(prompt: string): Promise<string> {
-  try {
-    console.log(`[AI Primary] Attempting generation with Unorouter (${UNOROUTER_MODEL})...`);
-    const text = await callUnorouter([
-      { role: "user", content: prompt }
-    ]);
-
-    if (text && text.trim().length > 0) {
-      console.log(`[AI Primary] Successfully generated with Unorouter (${UNOROUTER_MODEL})`);
-      return text.trim();
-    }
-    throw new Error("Empty response from Unorouter");
-  } catch (unorouterError: any) {
-    console.warn(`[AI Primary] Unorouter failed: ${unorouterError?.message || unorouterError}. Falling back to Gemini...`);
-    return await generateWithGeminiFallback(prompt);
-  }
-}
-
-// Helper function to clean and extract JSON response from any AI model
+// Helper function to clean JSON response from Gemini
 function cleanJsonResponse(rawText: string): string {
-  let text = rawText.trim();
-  const jsonBlockMatch = text.match(/```(?:json)?\s*([\s\S]*?)\s*```/);
-  if (jsonBlockMatch) {
-    return jsonBlockMatch[1].trim();
+  let cleanJson = rawText.trim();
+  if (cleanJson.startsWith('```json')) {
+    cleanJson = cleanJson.slice(7);
   }
-  const firstBrace = text.indexOf('{');
-  const lastBrace = text.lastIndexOf('}');
-  if (firstBrace !== -1 && lastBrace !== -1 && lastBrace > firstBrace) {
-    return text.slice(firstBrace, lastBrace + 1).trim();
+  if (cleanJson.startsWith('```')) {
+    cleanJson = cleanJson.slice(3);
   }
-  return text;
+  if (cleanJson.endsWith('```')) {
+    cleanJson = cleanJson.slice(0, -3);
+  }
+  return cleanJson.trim();
 }
 
 export interface UserNumerologyProfile {
@@ -730,36 +713,12 @@ export async function generateChatResponse(
   profile: ChatUserProfile,
   conversationHistory: ChatMessage[]
 ): Promise<ChatResponse> {
-  const { turns, systemContext, firstName } = buildChatPrompt(userMessage, profile, conversationHistory);
-  const effectiveSystemContext = resolveEffectiveSystemContext(systemContext, firstName);
-
-  // 1. Primary: Unorouter (deepseek-v4.1-flash:free)
-  try {
-    console.log(`[Chat Primary] Attempting with Unorouter (${UNOROUTER_MODEL})...`);
-    const messages: UnorouterMessage[] = [
-      { role: "system", content: effectiveSystemContext },
-      ...conversationHistory.slice(-10).map((msg) => ({
-        role: (msg.role === "user" ? "user" : "assistant") as "user" | "assistant",
-        content: msg.content,
-      })),
-      { role: "user", content: userMessage },
-    ];
-
-    const rawText = await callUnorouter(messages);
-    if (rawText && rawText.trim().length > 0) {
-      console.log(`[Chat Primary] Unorouter (${UNOROUTER_MODEL}) response generated successfully`);
-      return { message: rawText.trim() };
-    }
-    throw new Error("Empty text from Unorouter");
-  } catch (unorouterError: any) {
-    console.warn(`[Chat Primary] Unorouter failed: ${unorouterError?.message || unorouterError}. Falling back to Gemini...`);
-  }
-
-  // 2. Resilient Fallback: Gemini
+  const { turns, systemContext } = buildChatPrompt(userMessage, profile, conversationHistory);
   let lastError: any;
-  for (const model of GEMINI_MODELS) {
+
+  for (const model of MODELS) {
     try {
-      console.log(`Chat Fallback: Attempting with model ${model}...`);
+      console.log(`Chat: Attempting with model ${model}...`);
       const response = await ai.models.generateContent({
         model: model,
         contents: turns,
@@ -772,7 +731,7 @@ export async function generateChatResponse(
 
       const rawText = response.text || "";
       if (rawText) {
-        console.log(`Gemini chat fallback successfully generated with ${model}`);
+        console.log(`Gemini chat response successfully generated with ${model}`);
         return { message: rawText.trim() };
       }
       throw new Error(`Empty text from model ${model}`);
@@ -798,34 +757,8 @@ export async function generateChatResponseWithContext(
   conversationHistory: ChatMessage[],
   image?: ChatImageAttachment
 ): Promise<ChatResponse> {
-  const effectiveSystemContext = resolveEffectiveSystemContext(systemContext, firstName);
-
-  // 1. Primary: Unorouter (deepseek-v4.1-flash:free) when no image
-  if (!image) {
-    try {
-      console.log(`[Chat Session Primary] Attempting with Unorouter (${UNOROUTER_MODEL})...`);
-      const messages: UnorouterMessage[] = [
-        { role: "system", content: effectiveSystemContext },
-        ...conversationHistory.slice(-10).map((msg) => ({
-          role: (msg.role === "user" ? "user" : "assistant") as "user" | "assistant",
-          content: msg.content,
-        })),
-        { role: "user", content: userMessage },
-      ];
-
-      const rawText = await callUnorouter(messages);
-      if (rawText && rawText.trim().length > 0) {
-        console.log(`[Chat Session Primary] Unorouter (${UNOROUTER_MODEL}) response generated successfully`);
-        return { message: rawText.trim() };
-      }
-      throw new Error("Empty text from Unorouter");
-    } catch (unorouterError: any) {
-      console.warn(`[Chat Session Primary] Unorouter failed: ${unorouterError?.message || unorouterError}. Falling back to Gemini...`);
-    }
-  }
-
-  // 2. Resilient Fallback: Gemini (also handles multimodal image attachment)
   const turns = formatChatTurns(userMessage, firstName, conversationHistory);
+  const effectiveSystemContext = resolveEffectiveSystemContext(systemContext, firstName);
   let lastError: any;
 
   // Prepare contents payload: if an image is attached, provide multimodal inlineData
@@ -846,9 +779,9 @@ export async function generateChatResponseWithContext(
     ];
   }
 
-  for (const model of GEMINI_MODELS) {
+  for (const model of MODELS) {
     try {
-      console.log(`Chat (session fallback): Attempting with model ${model}...`);
+      console.log(`Chat (session): Attempting with model ${model}...`);
       const response = await ai.models.generateContent({
         model: model,
         contents: contentsPayload,
@@ -861,12 +794,12 @@ export async function generateChatResponseWithContext(
 
       const rawText = response.text || "";
       if (rawText) {
-        console.log(`Gemini chat response (session fallback) successfully generated with ${model}`);
+        console.log(`Gemini chat response (session) successfully generated with ${model}`);
         return { message: rawText.trim() };
       }
       throw new Error(`Empty text from model ${model}`);
     } catch (error) {
-      console.error(`Error generating chat response (session fallback) with ${model}:`, error);
+      console.error(`Error generating chat response (session) with ${model}:`, error);
       lastError = error;
     }
   }
@@ -879,45 +812,12 @@ export async function* generateChatResponseStream(
   profile: ChatUserProfile,
   conversationHistory: ChatMessage[]
 ): AsyncGenerator<string> {
-  const { systemContext, firstName } = buildUserContext(profile);
-  const effectiveSystemContext = resolveEffectiveSystemContext(systemContext, firstName);
-
-  // 1. Primary: Unorouter Streaming (deepseek-v4.1-flash:free)
-  try {
-    console.log(`[Chat Stream Primary] Attempting stream with Unorouter (${UNOROUTER_MODEL})...`);
-    const messages: UnorouterMessage[] = [
-      { role: "system", content: effectiveSystemContext },
-      ...conversationHistory.slice(-10).map((msg) => ({
-        role: (msg.role === "user" ? "user" : "assistant") as "user" | "assistant",
-        content: msg.content,
-      })),
-      { role: "user", content: userMessage },
-    ];
-
-    let hasStreamed = false;
-    for await (const chunk of streamUnorouter(messages)) {
-      if (chunk) {
-        hasStreamed = true;
-        yield chunk;
-      }
-    }
-
-    if (hasStreamed) {
-      console.log(`[Chat Stream Primary] Unorouter (${UNOROUTER_MODEL}) stream completed successfully`);
-      return;
-    }
-    throw new Error("No data streamed from Unorouter");
-  } catch (unorouterError: any) {
-    console.warn(`[Chat Stream Primary] Unorouter stream failed: ${unorouterError?.message || unorouterError}. Falling back to Gemini stream...`);
-  }
-
-  // 2. Resilient Fallback: Gemini Stream
-  const { turns } = buildChatPrompt(userMessage, profile, conversationHistory);
+  const { turns, systemContext } = buildChatPrompt(userMessage, profile, conversationHistory);
   let lastError: any;
 
-  for (const model of GEMINI_MODELS) {
+  for (const model of MODELS) {
     try {
-      console.log(`Chat stream (fallback): Attempting with model ${model}...`);
+      console.log(`Chat stream: Attempting with model ${model}...`);
       const response = await ai.models.generateContentStream({
         model: model,
         contents: turns,
@@ -937,7 +837,7 @@ export async function* generateChatResponseStream(
       }
 
       if (hasData) {
-        console.log(`Successfully streamed response with fallback model ${model}`);
+        console.log(`Successfully streamed response with model ${model}`);
         return; // Success, stop trying other models
       }
       throw new Error(`No data streamed from model ${model}`);
