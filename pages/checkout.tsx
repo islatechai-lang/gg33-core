@@ -7,7 +7,7 @@ import { useAuth } from '@/context/AuthContext';
 import { Navigation } from '@/components/Navigation';
 import { PaymentLoadingSpinner } from '@/components/PaymentLoadingSpinner';
 
-const PLAN_ID = "plan_fIcwotlGpy6de";
+const PLAN_ID = process.env.NEXT_PUBLIC_WHOP_PLAN_ID || "plan_7qAMgNloxfoE3";
 const DIRECT_CHECKOUT_URL = `https://whop.com/checkout/${PLAN_ID}`;
 
 // Dynamically import WhopElementsCheckout so that it only loads in browser with hardware-accelerated spinner
