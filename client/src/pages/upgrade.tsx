@@ -128,7 +128,7 @@ export default function UpgradePage() {
     <div className="min-h-screen bg-[#050507] text-zinc-100 flex flex-col relative overflow-x-clip selection:bg-amber-500/30">
       <StarField />
 
-      <main className="flex-1 w-full max-w-2xl mx-auto px-4 pt-6 pb-6 sm:px-6 sm:pt-10 sm:pb-8 relative z-10 space-y-6">
+      <main className="flex-1 w-full max-w-2xl mx-auto px-4 pt-6 pb-3 sm:px-6 sm:pt-10 sm:pb-4 relative z-10 space-y-6">
         {/* Top Bar: Back on Left, GG33 Pro Tag on Right */}
         <div className="flex items-center justify-between">
           <button
@@ -316,8 +316,6 @@ export default function UpgradePage() {
             </div>
             <span className="text-zinc-700">•</span>
             <span>Cancel Anytime</span>
-            <span className="text-zinc-700">•</span>
-            <span>Secured by Whop</span>
           </div>
         </div>
       </div>
