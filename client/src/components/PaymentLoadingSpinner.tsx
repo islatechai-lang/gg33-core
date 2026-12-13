@@ -1,4 +1,5 @@
 import React from 'react';
+import { Loader2, Lock } from 'lucide-react';
 
 interface PaymentLoadingSpinnerProps {
   text?: string;
@@ -6,36 +7,36 @@ interface PaymentLoadingSpinnerProps {
 }
 
 export function PaymentLoadingSpinner({
-  text = 'Loading payment form...',
-  subtext = 'Securing end-to-end encrypted connection...',
+  text = 'Preparing secure checkout',
+  subtext = '256-bit encrypted connection',
 }: PaymentLoadingSpinnerProps) {
   return (
-    <div className="h-96 flex flex-col items-center justify-center gap-5 select-none animate-fade-in">
-      {/* High-speed smooth rotating spinner without inline style conflict */}
-      <div className="relative w-12 h-12 flex items-center justify-center">
-        {/* Soft amber ambient glow */}
-        <div className="absolute inset-0 rounded-full bg-amber-500/15 blur-md pointer-events-none" />
-
-        {/* Outer neutral track */}
-        <div className="absolute inset-0 rounded-full border-2 border-zinc-800" />
-
-        {/* Smooth active rotating arc */}
-        <div className="w-12 h-12 rounded-full border-2 border-transparent border-t-amber-400 border-r-amber-500 animate-spin-smooth" />
-
-        {/* Inner glowing pulsing core */}
-        <div className="absolute w-2.5 h-2.5 rounded-full bg-amber-400 shadow-[0_0_10px_rgba(245,158,11,0.8)] animate-pulse" />
-      </div>
-
-      <div className="flex flex-col items-center gap-1.5 text-center px-4">
-        <p className="text-sm font-semibold text-zinc-200 tracking-wide flex items-center gap-1">
-          <span>{text.replace(/\.+$/, '')}</span>
-          <span className="inline-flex">
-            <span className="animate-bounce" style={{ animationDelay: '0ms' }}>.</span>
-            <span className="animate-bounce" style={{ animationDelay: '150ms' }}>.</span>
-            <span className="animate-bounce" style={{ animationDelay: '300ms' }}>.</span>
+    <div className="min-h-[380px] flex flex-col items-center justify-center px-6 py-10 select-none animate-fade-in">
+      {/* Subtle Payment Form Skeleton */}
+      <div className="w-full max-w-sm space-y-4">
+        <div className="flex items-center justify-center gap-2.5 pb-2">
+          <Loader2 className="w-4 h-4 text-amber-400 animate-spin" />
+          <span className="text-xs font-semibold tracking-wide text-zinc-200">
+            {text.replace(/\.+$/, '')}
           </span>
-        </p>
-        {subtext && <p className="text-xs text-zinc-500">{subtext}</p>}
+        </div>
+
+        {/* Skeleton Card Input */}
+        <div className="space-y-2.5">
+          <div className="h-11 w-full rounded-xl bg-zinc-800/60 border border-zinc-800/80 animate-pulse" />
+          <div className="grid grid-cols-2 gap-2.5">
+            <div className="h-11 rounded-xl bg-zinc-800/50 border border-zinc-800/80 animate-pulse" />
+            <div className="h-11 rounded-xl bg-zinc-800/50 border border-zinc-800/80 animate-pulse" />
+          </div>
+          <div className="h-12 w-full rounded-xl bg-amber-500/15 border border-amber-500/20 animate-pulse mt-1" />
+        </div>
+
+        {subtext && (
+          <div className="flex items-center justify-center gap-1.5 pt-2 text-[11px] text-zinc-500">
+            <Lock className="w-3 h-3 text-zinc-500" />
+            <span>{subtext}</span>
+          </div>
+        )}
       </div>
     </div>
   );
