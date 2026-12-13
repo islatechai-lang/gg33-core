@@ -128,7 +128,7 @@ export default function UpgradePage() {
     <div className="min-h-screen bg-[#050507] text-zinc-100 flex flex-col relative overflow-x-hidden selection:bg-amber-500/30">
       <StarField />
 
-      <main className="flex-1 w-full max-w-3xl mx-auto px-4 pt-6 pb-16 sm:px-6 sm:pt-10 relative z-10 space-y-8">
+      <main className="flex-1 w-full max-w-2xl mx-auto px-4 pt-6 pb-40 sm:px-6 sm:pt-10 sm:pb-44 relative z-10 space-y-6">
         {/* Clean Minimal Back Button */}
         <div>
           <button
@@ -140,10 +140,10 @@ export default function UpgradePage() {
           </button>
         </div>
 
-        {/* Luxury Hero Section */}
+        {/* Luxury Hero & Plan Selector */}
         <section className="relative rounded-3xl overflow-hidden border border-amber-500/20 bg-zinc-950/90 shadow-[0_24px_80px_rgba(0,0,0,0.85)]">
           {/* Clean Centered Celestial Artwork */}
-          <div className="relative h-52 sm:h-68 w-full overflow-hidden bg-[#050507]">
+          <div className="relative h-48 sm:h-64 w-full overflow-hidden bg-[#050507]">
             <img
               src="/images/pro-upgrade-hero.jpg"
               alt="GG33 Pro Celestial Sacred Geometry"
@@ -154,32 +154,32 @@ export default function UpgradePage() {
           </div>
 
           {/* Copy + Stacked Plan Selector */}
-          <div className="px-5 pb-8 pt-1 sm:px-10 sm:pb-10 space-y-7 -mt-6 relative z-10">
-            <div className="text-center max-w-lg mx-auto space-y-3">
+          <div className="px-5 pb-7 pt-1 sm:px-8 sm:pb-8 space-y-6 -mt-6 relative z-10">
+            <div className="text-center max-w-md mx-auto space-y-2.5">
               <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/25 text-amber-300">
                 <Crown className="w-3.5 h-3.5 text-amber-400" />
                 <span className="text-[11px] font-bold tracking-widest uppercase">
                   GG33 Pro
                 </span>
               </div>
-              <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight bg-gradient-to-b from-white via-zinc-100 to-amber-200/90 bg-clip-text text-transparent">
+              <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight bg-gradient-to-b from-white via-zinc-100 to-amber-200/90 bg-clip-text text-transparent">
                 Unlock Your Full Cosmic Blueprint
               </h1>
-              <p className="text-sm text-zinc-400 leading-relaxed">
+              <p className="text-xs sm:text-sm text-zinc-400 leading-relaxed">
                 Unlimited access to CoreChats AI, full natal &amp; compatibility
-                charts, 22,000+ cues, and daily personalized energy readings.
+                charts, 22,000+ cues, and daily personalized readings.
               </p>
             </div>
 
             {/* Stacked Plan Cards: Yearly on Top, Monthly Underneath */}
-            <div className="space-y-3.5 max-w-lg mx-auto">
+            <div className="space-y-3">
               {/* Yearly Card (Top) */}
               <button
                 type="button"
                 onClick={() => setBillingCycle('yearly')}
-                className={`w-full text-left relative rounded-2xl p-5 transition-all duration-200 border cursor-pointer ${
+                className={`w-full text-left relative rounded-2xl p-4 sm:p-5 transition-all duration-200 border cursor-pointer ${
                   billingCycle === 'yearly'
-                    ? 'bg-gradient-to-r from-amber-500/15 via-zinc-900/95 to-zinc-950 border-amber-400/75 shadow-[0_0_30px_rgba(245,158,11,0.18)]'
+                    ? 'bg-gradient-to-r from-amber-500/15 via-zinc-900/95 to-zinc-950 border-amber-400/75 shadow-[0_0_28px_rgba(245,158,11,0.16)]'
                     : 'bg-zinc-900/45 border-zinc-800/90 hover:border-zinc-700'
                 }`}
               >
@@ -213,9 +213,9 @@ export default function UpgradePage() {
               <button
                 type="button"
                 onClick={() => setBillingCycle('monthly')}
-                className={`w-full text-left relative rounded-2xl p-5 transition-all duration-200 border cursor-pointer ${
+                className={`w-full text-left relative rounded-2xl p-4 sm:p-5 transition-all duration-200 border cursor-pointer ${
                   billingCycle === 'monthly'
-                    ? 'bg-gradient-to-r from-amber-500/15 via-zinc-900/95 to-zinc-950 border-amber-400/75 shadow-[0_0_30px_rgba(245,158,11,0.18)]'
+                    ? 'bg-gradient-to-r from-amber-500/15 via-zinc-900/95 to-zinc-950 border-amber-400/75 shadow-[0_0_28px_rgba(245,158,11,0.16)]'
                     : 'bg-zinc-900/45 border-zinc-800/90 hover:border-zinc-700'
                 }`}
               >
@@ -245,85 +245,85 @@ export default function UpgradePage() {
                 </div>
               </button>
             </div>
-
-            {/* Primary CTA */}
-            <div className="max-w-lg mx-auto space-y-4">
-              <Button
-                onClick={handleProceedToCheckout}
-                disabled={isNavigating}
-                className="w-full h-14 sm:h-16 py-4 px-6 text-base sm:text-lg font-black tracking-wide bg-gradient-to-r from-amber-400 via-amber-500 to-amber-600 hover:from-amber-300 hover:via-amber-400 hover:to-amber-500 text-zinc-950 shadow-[0_4px_28px_rgba(245,158,11,0.35)] hover:shadow-[0_6px_34px_rgba(245,158,11,0.5)] rounded-2xl flex items-center justify-center gap-3 transition-all duration-200 transform hover:-translate-y-0.5 active:scale-[0.98] border-none cursor-pointer disabled:opacity-90"
-              >
-                {isNavigating ? (
-                  <>
-                    <Loader2 className="w-5 h-5 animate-spin text-zinc-950" />
-                    <span>Opening Secure Checkout...</span>
-                  </>
-                ) : (
-                  <>
-                    <Sparkles className="w-5 h-5 text-zinc-950 fill-zinc-950/20" />
-                    <span>
-                      {billingCycle === 'yearly'
-                        ? `Get Yearly Pro — $${YEARLY_PRICE.toFixed(2)}/yr`
-                        : `Start 3-Day Free Trial — $${MONTHLY_PRICE.toFixed(2)}/mo`}
-                    </span>
-                    <ArrowRight className="w-5 h-5 stroke-[2.5]" />
-                  </>
-                )}
-              </Button>
-
-              <div className="flex items-center justify-center gap-3 text-xs text-zinc-400 flex-wrap text-center">
-                <div className="flex items-center gap-1.5">
-                  <ShieldCheck className="w-4 h-4 text-emerald-400 flex-shrink-0" />
-                  <span>30-Day Money-Back Guarantee</span>
-                </div>
-                <span className="text-zinc-700">•</span>
-                <span>Cancel Anytime</span>
-                <span className="text-zinc-700">•</span>
-                <span>Secured by Whop</span>
-              </div>
-            </div>
           </div>
         </section>
 
-        {/* Everything Included Bento Grid */}
-        <section className="space-y-4">
-          <div className="flex items-center justify-between px-1">
-            <h2 className="text-xs font-extrabold text-zinc-400 uppercase tracking-widest">
+        {/* Clean Unified "Everything Included" Panel */}
+        <section className="rounded-3xl bg-zinc-950/85 border border-zinc-800/80 overflow-hidden shadow-xl">
+          <div className="px-5 py-4 sm:px-7 sm:py-5 border-b border-zinc-800/80 flex items-center justify-between">
+            <h2 className="text-xs font-extrabold text-zinc-300 uppercase tracking-widest">
               Everything Included in Pro
             </h2>
-            <span className="text-xs text-amber-400/90 font-semibold">
-              8 Full Modules Unlocked
+            <span className="text-[11px] font-semibold text-amber-400">
+              8 Modules
             </span>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:gap-px bg-zinc-800/40">
             {benefits.map((benefit) => {
               const Icon = benefit.icon;
               return (
                 <div
                   key={benefit.label}
-                  className="flex items-start gap-3.5 p-4 rounded-2xl bg-zinc-950/75 border border-zinc-800/80 backdrop-blur-sm hover:border-amber-500/30 transition-colors"
+                  className="flex items-center gap-3.5 px-5 py-3.5 sm:px-6 sm:py-4 bg-zinc-950/95"
                 >
-                  <div className="w-9 h-9 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center flex-shrink-0 mt-0.5">
+                  <div className="w-8 h-8 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center flex-shrink-0">
                     <Icon className="w-4 h-4 text-amber-400" />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-1.5">
-                      <span className="text-sm font-semibold text-zinc-100">
-                        {benefit.label}
-                      </span>
-                      <Check className="w-3.5 h-3.5 text-emerald-400 flex-shrink-0" />
+                    <div className="text-xs sm:text-sm font-semibold text-zinc-100 truncate">
+                      {benefit.label}
                     </div>
-                    <p className="text-xs text-zinc-400 mt-0.5 leading-relaxed">
+                    <p className="text-[11px] text-zinc-400 truncate mt-0.5">
                       {benefit.description}
                     </p>
                   </div>
+                  <Check className="w-4 h-4 text-emerald-400 flex-shrink-0" />
                 </div>
               );
             })}
           </div>
         </section>
       </main>
+
+      {/* Sticky Always-Visible Bottom CTA Bar */}
+      <div className="fixed bottom-0 inset-x-0 z-40 bg-[#050507]/90 backdrop-blur-xl border-t border-zinc-800/80 px-4 pt-3 pb-4 sm:py-4 shadow-[0_-12px_40px_rgba(0,0,0,0.85)]">
+        <div className="max-w-2xl mx-auto space-y-2.5">
+          <Button
+            onClick={handleProceedToCheckout}
+            disabled={isNavigating}
+            className="w-full h-14 sm:h-16 py-4 px-6 text-base sm:text-lg font-black tracking-wide bg-gradient-to-r from-amber-400 via-amber-500 to-amber-600 hover:from-amber-300 hover:via-amber-400 hover:to-amber-500 text-zinc-950 shadow-[0_4px_28px_rgba(245,158,11,0.38)] hover:shadow-[0_6px_34px_rgba(245,158,11,0.55)] rounded-2xl flex items-center justify-center gap-3 transition-all duration-200 active:scale-[0.98] border-none cursor-pointer disabled:opacity-90"
+          >
+            {isNavigating ? (
+              <>
+                <Loader2 className="w-5 h-5 animate-spin text-zinc-950" />
+                <span>Opening Secure Checkout...</span>
+              </>
+            ) : (
+              <>
+                <Sparkles className="w-5 h-5 text-zinc-950 fill-zinc-950/20" />
+                <span>
+                  {billingCycle === 'yearly'
+                    ? `Get Yearly Pro — $${YEARLY_PRICE.toFixed(2)}/yr`
+                    : `Start 3-Day Free Trial — $${MONTHLY_PRICE.toFixed(2)}/mo`}
+                </span>
+                <ArrowRight className="w-5 h-5 stroke-[2.5]" />
+              </>
+            )}
+          </Button>
+
+          <div className="flex items-center justify-center gap-2.5 text-[11px] text-zinc-400 flex-wrap text-center">
+            <div className="flex items-center gap-1">
+              <ShieldCheck className="w-3.5 h-3.5 text-emerald-400 flex-shrink-0" />
+              <span>30-Day Money-Back Guarantee</span>
+            </div>
+            <span className="text-zinc-700">•</span>
+            <span>Cancel Anytime</span>
+            <span className="text-zinc-700">•</span>
+            <span>Secured by Whop</span>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }

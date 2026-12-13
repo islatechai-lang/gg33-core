@@ -316,7 +316,7 @@ export default function BirthChartPage() {
                     onClick={() => setShowUpgradeModal(true)}
                   >
                     <Sparkles className="w-4 h-4 mr-2 text-zinc-950" />
-                    Unlock Full Birth Chart ($35/mo)
+                    Unlock Full Birth Chart ($17.88/mo)
                   </Button>
                 </Card>
               )}

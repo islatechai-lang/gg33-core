@@ -107,7 +107,7 @@ export function ManageSubscriptionModal({ open, onOpenChange }: ManageSubscripti
           <div className="p-4 rounded-xl bg-zinc-900/60 border border-zinc-800 space-y-3">
             <div className="flex items-center justify-between text-xs">
               <span className="text-zinc-400">Current Plan</span>
-              <span className="font-bold text-zinc-200">GG33 Pro ($35/mo)</span>
+              <span className="font-bold text-zinc-200">GG33 Pro Membership</span>
             </div>
             <div className="flex items-center justify-between text-xs">
               <span className="text-zinc-400 flex items-center gap-1.5">

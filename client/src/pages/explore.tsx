@@ -1223,15 +1223,12 @@ export default function Explore() {
                 data-testid={`card-explore-${item.id}`}
               >
                 {!isPro && (
-                  <div className="absolute inset-0 bg-zinc-950/80 rounded-2xl sm:rounded-3xl z-10 flex items-center justify-center border border-white/[0.04]">
-                    <div className="flex flex-col items-center gap-1.5 p-2 rounded-2xl bg-zinc-900 border border-white/10 shadow-xl">
-                      <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-amber-500/15 border border-amber-500/25 flex items-center justify-center">
-                        <Lock className="w-4 h-4 sm:w-5 sm:h-5 text-amber-400" />
-                      </div>
-                      <Badge variant="secondary" size="sm" className="bg-amber-500/20 text-amber-300 border-amber-500/30 text-[9px] sm:text-xs font-semibold">
-                        <Crown className="w-2.5 h-2.5 sm:w-3 sm:h-3 mr-1 text-amber-400" />
+                  <div className="absolute inset-0 bg-zinc-950/25 rounded-2xl sm:rounded-3xl z-10 flex items-end justify-end p-2.5 sm:p-4 border border-white/[0.04] pointer-events-none">
+                    <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-zinc-950/85 backdrop-blur-md border border-amber-500/35 shadow-md">
+                      <Lock className="w-3 h-3 text-amber-400" />
+                      <span className="text-[10px] sm:text-xs font-bold text-amber-300 tracking-wide">
                         Pro
-                      </Badge>
+                      </span>
                     </div>
                   </div>
                 )}
@@ -1262,7 +1259,7 @@ export default function Explore() {
                     {item.title}
                   </h3>
                 </div>
-                <p className="text-[11px] sm:text-xs text-zinc-400 group-hover:text-zinc-300 leading-snug line-clamp-2 mt-1 sm:mt-2 transition-colors">
+                <p className={`text-[11px] sm:text-xs text-zinc-400 group-hover:text-zinc-300 leading-snug line-clamp-2 mt-1 sm:mt-2 transition-colors ${!isPro ? 'pb-5 sm:pb-6' : ''}`}>
                   {item.description}
                 </p>
               </div>
