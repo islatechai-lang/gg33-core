@@ -125,10 +125,10 @@ export default function UpgradePage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#050507] text-zinc-100 flex flex-col relative overflow-x-hidden selection:bg-amber-500/30">
+    <div className="min-h-screen bg-[#050507] text-zinc-100 flex flex-col relative overflow-x-clip selection:bg-amber-500/30">
       <StarField />
 
-      <main className="flex-1 w-full max-w-2xl mx-auto px-4 pt-6 pb-44 sm:px-6 sm:pt-10 sm:pb-48 relative z-10 space-y-6">
+      <main className="flex-1 w-full max-w-2xl mx-auto px-4 pt-6 pb-6 sm:px-6 sm:pt-10 sm:pb-8 relative z-10 space-y-6">
         {/* Top Bar: Back on Left, GG33 Pro Tag on Right */}
         <div className="flex items-center justify-between">
           <button
@@ -287,8 +287,8 @@ export default function UpgradePage() {
         </section>
       </main>
 
-      {/* Sticky Always-Visible Bottom CTA Bar */}
-      <div className="fixed bottom-0 inset-x-0 z-40 bg-[#050507]/90 backdrop-blur-xl border-t border-zinc-800/80 px-4 pt-3 pb-4 sm:py-4 shadow-[0_-12px_40px_rgba(0,0,0,0.85)]">
+      {/* Sticky Always-Visible Bottom CTA Bar (never overlays bottom content) */}
+      <div className="sticky bottom-0 z-40 w-full bg-[#050507]/95 backdrop-blur-xl border-t border-zinc-800/80 px-4 pt-3 pb-4 sm:py-4 shadow-[0_-12px_40px_rgba(0,0,0,0.85)]">
         <div className="max-w-2xl mx-auto space-y-2.5">
           <Button
             onClick={handleProceedToCheckout}
