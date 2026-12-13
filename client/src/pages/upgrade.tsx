@@ -285,6 +285,9 @@ export default function UpgradePage() {
             })}
           </div>
         </section>
+
+        {/* Explicit clearance spacer for sticky bottom CTA bar */}
+        <div className="h-24 sm:h-20" aria-hidden="true" />
       </main>
 
       {/* Sticky Always-Visible Bottom CTA Bar */}
