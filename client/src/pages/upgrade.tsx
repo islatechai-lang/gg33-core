@@ -128,7 +128,7 @@ export default function UpgradePage() {
     <div className="min-h-screen bg-[#050507] text-zinc-100 flex flex-col relative overflow-x-hidden selection:bg-amber-500/30">
       <StarField />
 
-      <main className="flex-1 w-full max-w-2xl mx-auto px-4 pt-6 pb-52 sm:px-6 sm:pt-10 sm:pb-56 relative z-10 space-y-6">
+      <main className="flex-1 w-full max-w-2xl mx-auto px-4 pt-6 pb-36 sm:px-6 sm:pt-10 sm:pb-40 relative z-10 space-y-6">
         {/* Top Bar: Back on Left, GG33 Pro Tag on Right */}
         <div className="flex items-center justify-between">
           <button
@@ -285,9 +285,6 @@ export default function UpgradePage() {
             })}
           </div>
         </section>
-
-        {/* Explicit clearance spacer for sticky bottom CTA bar */}
-        <div className="h-24 sm:h-20" aria-hidden="true" />
       </main>
 
       {/* Sticky Always-Visible Bottom CTA Bar */}
