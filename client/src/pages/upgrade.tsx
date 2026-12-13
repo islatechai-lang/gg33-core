@@ -128,9 +128,9 @@ export default function UpgradePage() {
     <div className="min-h-screen bg-[#050507] text-zinc-100 flex flex-col relative overflow-x-hidden selection:bg-amber-500/30">
       <StarField />
 
-      <main className="flex-1 w-full max-w-2xl mx-auto px-4 pt-6 pb-40 sm:px-6 sm:pt-10 sm:pb-44 relative z-10 space-y-6">
-        {/* Clean Minimal Back Button */}
-        <div>
+      <main className="flex-1 w-full max-w-2xl mx-auto px-4 pt-6 pb-52 sm:px-6 sm:pt-10 sm:pb-56 relative z-10 space-y-6">
+        {/* Top Bar: Back on Left, GG33 Pro Tag on Right */}
+        <div className="flex items-center justify-between">
           <button
             onClick={() => router.back()}
             className="inline-flex items-center gap-2 text-xs font-semibold text-zinc-400 hover:text-zinc-100 transition-colors group cursor-pointer"
@@ -138,6 +138,13 @@ export default function UpgradePage() {
             <ArrowLeft className="w-4 h-4 transition-transform group-hover:-translate-x-1" />
             <span>Back</span>
           </button>
+
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/25 text-amber-300">
+            <Crown className="w-3.5 h-3.5 text-amber-400" />
+            <span className="text-[11px] font-bold tracking-widest uppercase">
+              GG33 Pro
+            </span>
+          </div>
         </div>
 
         {/* Luxury Hero & Plan Selector */}
@@ -154,14 +161,8 @@ export default function UpgradePage() {
           </div>
 
           {/* Copy + Stacked Plan Selector */}
-          <div className="px-5 pb-7 pt-1 sm:px-8 sm:pb-8 space-y-6 -mt-6 relative z-10">
-            <div className="text-center max-w-md mx-auto space-y-2.5">
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/25 text-amber-300">
-                <Crown className="w-3.5 h-3.5 text-amber-400" />
-                <span className="text-[11px] font-bold tracking-widest uppercase">
-                  GG33 Pro
-                </span>
-              </div>
+          <div className="px-5 pb-7 pt-2 sm:px-8 sm:pb-8 space-y-6 -mt-6 relative z-10">
+            <div className="text-center max-w-md mx-auto space-y-2">
               <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight bg-gradient-to-b from-white via-zinc-100 to-amber-200/90 bg-clip-text text-transparent">
                 Unlock Your Full Cosmic Blueprint
               </h1>
@@ -292,23 +293,19 @@ export default function UpgradePage() {
           <Button
             onClick={handleProceedToCheckout}
             disabled={isNavigating}
-            className="w-full h-14 sm:h-16 py-4 px-6 text-base sm:text-lg font-black tracking-wide bg-gradient-to-r from-amber-400 via-amber-500 to-amber-600 hover:from-amber-300 hover:via-amber-400 hover:to-amber-500 text-zinc-950 shadow-[0_4px_28px_rgba(245,158,11,0.38)] hover:shadow-[0_6px_34px_rgba(245,158,11,0.55)] rounded-2xl flex items-center justify-center gap-3 transition-all duration-200 active:scale-[0.98] border-none cursor-pointer disabled:opacity-90"
+            className="w-full h-14 sm:h-16 py-4 px-6 text-lg sm:text-xl font-black tracking-tight bg-gradient-to-r from-amber-400 via-amber-500 to-amber-600 hover:from-amber-300 hover:via-amber-400 hover:to-amber-500 text-zinc-950 shadow-[0_4px_28px_rgba(245,158,11,0.38)] hover:shadow-[0_6px_34px_rgba(245,158,11,0.55)] rounded-2xl flex items-center justify-center transition-all duration-200 active:scale-[0.98] border-none cursor-pointer disabled:opacity-90"
           >
             {isNavigating ? (
-              <>
+              <span className="inline-flex items-center gap-2.5">
                 <Loader2 className="w-5 h-5 animate-spin text-zinc-950" />
                 <span>Opening Secure Checkout...</span>
-              </>
+              </span>
             ) : (
-              <>
-                <Sparkles className="w-5 h-5 text-zinc-950 fill-zinc-950/20" />
-                <span>
-                  {billingCycle === 'yearly'
-                    ? 'Get Yearly Pro'
-                    : 'Start 3-Day Free Trial'}
-                </span>
-                <ArrowRight className="w-5 h-5 stroke-[2.5]" />
-              </>
+              <span>
+                {billingCycle === 'yearly'
+                  ? 'Get Yearly Pro'
+                  : 'Start 3-Day Free Trial'}
+              </span>
             )}
           </Button>
 
