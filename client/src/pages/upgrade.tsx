@@ -304,8 +304,8 @@ export default function UpgradePage() {
                 <Sparkles className="w-5 h-5 text-zinc-950 fill-zinc-950/20" />
                 <span>
                   {billingCycle === 'yearly'
-                    ? `Get Yearly Pro — $${YEARLY_PRICE.toFixed(2)}/yr`
-                    : `Start 3-Day Free Trial — $${MONTHLY_PRICE.toFixed(2)}/mo`}
+                    ? 'Get Yearly Pro'
+                    : 'Start 3-Day Free Trial'}
                 </span>
                 <ArrowRight className="w-5 h-5 stroke-[2.5]" />
               </>
