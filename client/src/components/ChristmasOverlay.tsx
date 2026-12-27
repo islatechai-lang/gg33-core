@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { CHRISTMAS_THEME_ENABLED } from '@/config/seasonalTheme';
+import { InteractiveSnowBank } from '@/components/InteractiveSnowBank';
 
 interface Snowflake {
   x: number;
@@ -128,47 +129,8 @@ export function ChristmasOverlay() {
         }}
       />
 
-      {/* Minimalist cute snowman sitting quietly in bottom-left corner (desktop) */}
-      <div
-        className="hidden lg:block fixed bottom-3 left-5 z-20 pointer-events-none select-none opacity-85"
-        aria-hidden="true"
-      >
-        <svg
-          width="68"
-          height="84"
-          viewBox="0 0 80 98"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-          className="drop-shadow-[0_4px_14px_rgba(255,255,255,0.12)]"
-        >
-          {/* Soft snow mound base */}
-          <ellipse cx="40" cy="91" rx="34" ry="6" fill="#e2e8f0" fillOpacity="0.3" />
-          {/* Body */}
-          <circle cx="40" cy="68" r="20" fill="#f1f5f9" />
-          <circle cx="34" cy="62" r="6" fill="#ffffff" fillOpacity="0.6" />
-          {/* Buttons */}
-          <circle cx="40" cy="62" r="2" fill="#18181b" />
-          <circle cx="40" cy="70" r="2" fill="#18181b" />
-          <circle cx="40" cy="78" r="2" fill="#18181b" />
-          {/* Cozy red scarf */}
-          <rect x="26" y="45" width="28" height="6" rx="3" fill="#dc2626" />
-          <rect x="44" y="48" width="6" height="15" rx="2.5" fill="#b91c1c" transform="rotate(8 44 48)" />
-          {/* Head */}
-          <circle cx="40" cy="34" r="13" fill="#f8fafc" />
-          {/* Eyes */}
-          <circle cx="35.5" cy="31" r="1.6" fill="#18181b" />
-          <circle cx="44.5" cy="31" r="1.6" fill="#18181b" />
-          {/* Carrot nose */}
-          <path d="M40 34.5 L49 36 L40 37.8 Z" fill="#f97316" />
-          {/* Subtle rosy cheeks */}
-          <circle cx="32.5" cy="35.5" r="2" fill="#fca5a5" fillOpacity="0.45" />
-          <circle cx="47.5" cy="35.5" r="2" fill="#fca5a5" fillOpacity="0.45" />
-          {/* Sleek top hat with gold band */}
-          <rect x="25" y="21" width="30" height="3.5" rx="1.75" fill="#18181b" />
-          <rect x="30" y="7" width="20" height="15" rx="2.5" fill="#18181b" />
-          <rect x="30" y="18" width="20" height="2.8" fill="#f59e0b" />
-        </svg>
-      </div>
+      {/* Interactive snowbank & buildable 3-tier snowman */}
+      <InteractiveSnowBank />
 
       {/* Gentle, clean falling snow */}
       <canvas
