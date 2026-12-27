@@ -3626,6 +3626,43 @@ export async function registerRoutes(
     }
   });
 
+  // Admin abandoned upgrade leads endpoint (JSON or ?format=csv, protected by admin token)
+  app.get("/api/admin/abandoned-upgrades", async (req, res) => {
+    try {
+      const authHeader = req.headers.authorization || (req.headers["x-admin-key"] as string);
+      if (!isAuthorizedAdmin(authHeader)) {
+        return res.status(401).json({ error: "Unauthorized. Admin access required." });
+      }
+
+      const { getAbandonedUpgradeLeads } = await import("./analytics");
+      const leads = await getAbandonedUpgradeLeads();
+
+      if (req.query.format === "csv") {
+        const escapeCsv = (val: any) => `"${String(val ?? "").replace(/"/g, '""')}"`;
+        const rows = [
+          ["email", "fullName", "clicks", "firstClickedAt", "lastClickedAt"].join(","),
+          ...leads.map((l) =>
+            [l.email, l.fullName || "", l.clicks, l.firstClickedAt, l.lastClickedAt]
+              .map(escapeCsv)
+              .join(",")
+          ),
+        ];
+        res.setHeader("Content-Type", "text/csv; charset=utf-8");
+        res.setHeader("Content-Disposition", 'attachment; filename="abandoned-upgrade-leads.csv"');
+        return res.send(rows.join("\n"));
+      }
+
+      res.json({
+        count: leads.length,
+        emails: leads.map((l) => l.email),
+        leads,
+      });
+    } catch (error: any) {
+      console.error("[Admin Abandoned Upgrades Error]:", error);
+      res.status(500).json({ error: error?.message || "Failed to fetch abandoned upgrades" });
+    }
+  });
+
   // Admin purge owner records endpoint (protected by admin token)
   app.post("/api/admin/purge-owner", async (req, res) => {
     try {

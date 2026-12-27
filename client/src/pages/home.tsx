@@ -8,7 +8,9 @@ import { AppLoadingScreen } from '@/components/AppLoadingScreen';
 import { ProfileOverview } from '@/components/ProfileOverview';
 import { PersonalityInsights } from '@/components/PersonalityInsights';
 import { DailyEnergy } from '@/components/DailyEnergy';
-import { ExternalLink, Loader2 } from 'lucide-react';
+import { ExternalLink, Loader2, ArrowRight, Gift, Crown } from 'lucide-react';
+import { useRouter } from 'next/router';
+import { CHRISTMAS_THEME_ENABLED, CHRISTMAS_PROMO } from '@/config/seasonalTheme';
 import { parseUTCDate } from '@shared/dateUtils';
 import { useAuth } from '@/context/AuthContext';
 import { apiRequest, queryClient } from '@/lib/queryClient';
@@ -29,6 +31,7 @@ interface WhopUserData {
 
 export default function Home() {
   const { toast } = useToast();
+  const router = useRouter();
   const { dbUser, needsOnboarding, refreshDbUser } = useAuth();
   
   const [isCalculating, setIsCalculating] = useState(false);
@@ -156,6 +159,63 @@ export default function Home() {
 
       <main className="pt-5 sm:pt-6 lg:pt-20 pb-28 lg:pb-16 px-4 min-h-screen" data-testid="dashboard">
         <div className="w-full max-w-6xl mx-auto space-y-6">
+          {!isPro && (
+            <button
+              type="button"
+              onClick={() => router.push('/upgrade')}
+              className={`w-full text-left rounded-2xl p-4 sm:px-6 sm:py-4 border transition-all duration-200 flex items-center justify-between gap-4 cursor-pointer group active:scale-[0.99] ${
+                CHRISTMAS_THEME_ENABLED
+                  ? 'bg-gradient-to-r from-red-950/60 via-zinc-950/90 to-emerald-950/50 border-red-400/30 hover:border-amber-400/50 shadow-lg'
+                  : 'bg-gradient-to-r from-amber-500/10 via-zinc-950/90 to-zinc-950 border-amber-500/25 hover:border-amber-400/50 shadow-lg'
+              }`}
+              data-testid="banner-home-upgrade"
+            >
+              <div className="flex items-center gap-3.5 min-w-0">
+                <div
+                  className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 border ${
+                    CHRISTMAS_THEME_ENABLED
+                      ? 'bg-red-500/15 border-red-400/30 text-amber-300'
+                      : 'bg-amber-500/15 border-amber-400/30 text-amber-400'
+                  }`}
+                >
+                  {CHRISTMAS_THEME_ENABLED ? (
+                    <Gift className="w-5 h-5" />
+                  ) : (
+                    <Crown className="w-5 h-5" />
+                  )}
+                </div>
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="text-sm sm:text-base font-bold text-white truncate">
+                      {CHRISTMAS_THEME_ENABLED
+                        ? `${CHRISTMAS_PROMO.badge}: ${CHRISTMAS_PROMO.discountLabel} GG33 Pro`
+                        : 'Upgrade to GG33 Pro'}
+                    </span>
+                    <span className="hidden sm:inline-flex px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30 uppercase">
+                      {CHRISTMAS_THEME_ENABLED ? 'Limited Time' : '3-Day Free Trial'}
+                    </span>
+                  </div>
+                  <p className="text-xs text-zinc-400 truncate mt-0.5">
+                    {CHRISTMAS_THEME_ENABLED
+                      ? 'Unlock CoreChats AI, Birth Chart & 22,000+ cues at half price.'
+                      : 'Unlock CoreChats AI, full Birth Chart, Compatibility & 22,000+ cues.'}
+                  </p>
+                </div>
+              </div>
+
+              <div
+                className={`flex-shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-black transition-transform group-hover:translate-x-0.5 ${
+                  CHRISTMAS_THEME_ENABLED
+                    ? 'bg-gradient-to-r from-red-600 to-amber-500 text-white'
+                    : 'bg-gradient-to-r from-amber-400 to-amber-500 text-zinc-950'
+                }`}
+              >
+                <span>{CHRISTMAS_THEME_ENABLED ? 'Claim 50%' : 'Upgrade'}</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </div>
+            </button>
+          )}
+
           <ProfileOverview profile={profile} whopUser={whopUser} isPro={isPro} />
 
           <div className="grid lg:grid-cols-2 gap-6 items-stretch">

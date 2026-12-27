@@ -217,6 +217,83 @@ export async function recordUpgradeIntent(event: UpgradeIntentEvent): Promise<bo
   }
 }
 
+export interface AbandonedUpgradeLead {
+  email: string;
+  fullName: string | null;
+  userId: string | null;
+  odisId: string | null;
+  clicks: number;
+  firstClickedAt: string;
+  lastClickedAt: string;
+}
+
+/**
+ * Retrieve all unique users who clicked Upgrade (from Firestore upgrade_intents)
+ * and have NOT upgraded to Pro yet. Ready for email follow-up campaigns.
+ */
+export async function getAbandonedUpgradeLeads(): Promise<AbandonedUpgradeLead[]> {
+  try {
+    const [intentsSnap, usersSnap] = await Promise.all([
+      db.collection("upgrade_intents").get(),
+      db.collection("users").get(),
+    ]);
+
+    const proEmails = new Set<string>();
+    const proUids = new Set<string>();
+    usersSnap.docs.forEach((doc: any) => {
+      const u = doc.data() || {};
+      if (u.isPro) {
+        if (u.email) proEmails.add(String(u.email).trim().toLowerCase());
+        if (u.firebaseUid) proUids.add(String(u.firebaseUid));
+        if (u.odisId) proUids.add(String(u.odisId));
+      }
+    });
+
+    const leadMap = new Map<string, AbandonedUpgradeLead>();
+
+    intentsSnap.docs.forEach((doc: any) => {
+      const d = doc.data() || {};
+      const email = (d.email || "").trim().toLowerCase();
+      if (!email || !email.includes("@") || email === ADMIN_EMAIL) return;
+      if (proEmails.has(email)) return;
+      if (d.userId && proUids.has(String(d.userId))) return;
+      if (d.odisId && proUids.has(String(d.odisId))) return;
+
+      const tsDate = d.timestamp?.toDate
+        ? d.timestamp.toDate()
+        : d.dateStr
+          ? new Date(d.dateStr)
+          : new Date(0);
+      const iso = tsDate.toISOString();
+
+      const existing = leadMap.get(email);
+      if (!existing) {
+        leadMap.set(email, {
+          email,
+          fullName: d.fullName || null,
+          userId: d.userId || null,
+          odisId: d.odisId || null,
+          clicks: 1,
+          firstClickedAt: iso,
+          lastClickedAt: iso,
+        });
+      } else {
+        existing.clicks += 1;
+        if (!existing.fullName && d.fullName) existing.fullName = d.fullName;
+        if (iso < existing.firstClickedAt) existing.firstClickedAt = iso;
+        if (iso > existing.lastClickedAt) existing.lastClickedAt = iso;
+      }
+    });
+
+    return Array.from(leadMap.values()).sort((a, b) =>
+      b.lastClickedAt.localeCompare(a.lastClickedAt)
+    );
+  } catch (error) {
+    console.error("[Analytics] Error fetching abandoned upgrade leads:", error);
+    return [];
+  }
+}
+
 /**
  * Retrieve aggregated analytics stats for the admin dashboard.
  */
