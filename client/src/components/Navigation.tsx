@@ -106,8 +106,11 @@ export function Navigation() {
                   height={36}
                 />
               </div>
-              <div className="flex flex-col justify-center min-w-0">
+              <div className="flex items-center gap-1.5 min-w-0">
                 <span className="text-sm sm:text-base font-extrabold gradient-text leading-none tracking-tight">GG33 CORE</span>
+                {CHRISTMAS_THEME_ENABLED && (
+                  <span className="text-xs leading-none" aria-hidden="true">🎄</span>
+                )}
               </div>
             </NavLink>
 
@@ -195,6 +198,52 @@ export function Navigation() {
         className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-zinc-950/85 backdrop-blur-md border-t border-white/[0.08] shadow-[0_-8px_30px_rgba(0,0,0,0.6)] pb-[env(safe-area-inset-bottom,0px)]"
         data-testid="bottom-navigation"
       >
+        {CHRISTMAS_THEME_ENABLED && (
+          <>
+            {/* Subtle frosted snow ledge along the top edge of the bottom nav bar */}
+            <div
+              className="pointer-events-none absolute -top-1 inset-x-0 h-1.5 opacity-80"
+              aria-hidden="true"
+              style={{
+                background:
+                  'radial-gradient(ellipse 14% 100% at 10% 100%, #f8fafc 60%, transparent 72%), radial-gradient(ellipse 18% 100% at 32% 100%, #f1f5f9 60%, transparent 74%), radial-gradient(ellipse 16% 100% at 72% 100%, #f8fafc 60%, transparent 72%), radial-gradient(ellipse 14% 100% at 92% 100%, #f1f5f9 65%, transparent 75%)',
+              }}
+            />
+
+            {/* Cute minimalist snowman standing on the bottom nav bar */}
+            <div
+              className="pointer-events-none select-none absolute -top-[46px] right-2.5 z-50"
+              aria-hidden="true"
+            >
+              <svg
+                width="42"
+                height="50"
+                viewBox="0 0 80 98"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+                className="drop-shadow-[0_3px_10px_rgba(255,255,255,0.18)]"
+              >
+                <ellipse cx="40" cy="91" rx="30" ry="5" fill="#e2e8f0" fillOpacity="0.4" />
+                <circle cx="40" cy="68" r="20" fill="#f1f5f9" />
+                <circle cx="34" cy="62" r="5.5" fill="#ffffff" fillOpacity="0.65" />
+                <circle cx="40" cy="62" r="2.2" fill="#18181b" />
+                <circle cx="40" cy="70" r="2.2" fill="#18181b" />
+                <circle cx="40" cy="78" r="2.2" fill="#18181b" />
+                <rect x="26" y="45" width="28" height="6" rx="3" fill="#dc2626" />
+                <rect x="44" y="48" width="6" height="15" rx="2.5" fill="#b91c1c" transform="rotate(8 44 48)" />
+                <circle cx="40" cy="34" r="13" fill="#f8fafc" />
+                <circle cx="35.5" cy="31" r="1.8" fill="#18181b" />
+                <circle cx="44.5" cy="31" r="1.8" fill="#18181b" />
+                <path d="M40 34.5 L50 36 L40 37.8 Z" fill="#f97316" />
+                <circle cx="32.5" cy="35.5" r="2" fill="#fca5a5" fillOpacity="0.5" />
+                <circle cx="47.5" cy="35.5" r="2" fill="#fca5a5" fillOpacity="0.5" />
+                <rect x="25" y="21" width="30" height="3.5" rx="1.75" fill="#18181b" />
+                <rect x="30" y="7" width="20" height="15" rx="2.5" fill="#18181b" />
+                <rect x="30" y="18" width="20" height="2.8" fill="#f59e0b" />
+              </svg>
+            </div>
+          </>
+        )}
         <div className="grid grid-cols-5 h-16 max-w-lg mx-auto px-1 items-center">
           {/* 1. Home */}
           <Link
