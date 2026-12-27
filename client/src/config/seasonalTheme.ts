@@ -17,4 +17,5 @@ export const CHRISTMAS_PROMO = {
   monthlyPlanId: 'plan_Cqz1iXXVlLSHM',
   yearlyOriginal: 119.88,
   yearlyPrice: 59.94,
+  yearlyPlanId: 'plan_RDJTYqOgiY3oM',
 };
