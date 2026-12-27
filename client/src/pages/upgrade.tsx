@@ -22,8 +22,9 @@ import {
   Gift,
 } from 'lucide-react';
 
-export const MONTHLY_PLAN_ID =
-  process.env.NEXT_PUBLIC_WHOP_PLAN_ID || 'plan_7qAMgNloxfoE3';
+export const MONTHLY_PLAN_ID = CHRISTMAS_THEME_ENABLED
+  ? CHRISTMAS_PROMO.monthlyPlanId
+  : process.env.NEXT_PUBLIC_WHOP_PLAN_ID || 'plan_7qAMgNloxfoE3';
 export const YEARLY_PLAN_ID =
   process.env.NEXT_PUBLIC_WHOP_YEARLY_PLAN_ID || 'plan_2HnIpxEpoxN6M';
 

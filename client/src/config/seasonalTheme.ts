@@ -14,6 +14,7 @@ export const CHRISTMAS_PROMO = {
     'Celebrate the season with 50% off GG33 Pro. Unlimited CoreChats AI, full natal & compatibility charts, 22,000+ cues, and daily energy readings.',
   monthlyOriginal: 17.88,
   monthlyPrice: 8.94,
+  monthlyPlanId: 'plan_Cqz1iXXVlLSHM',
   yearlyOriginal: 119.88,
   yearlyPrice: 59.94,
 };

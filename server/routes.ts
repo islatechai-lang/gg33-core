@@ -2884,7 +2884,7 @@ export async function registerRoutes(
         return res.status(500).json({ error: "Whop SDK not initialized" });
       }
 
-      const planId = process.env.WHOP_PLAN_ID || "plan_7qAMgNloxfoE3";
+      const planId = process.env.WHOP_PLAN_ID || "plan_Cqz1iXXVlLSHM";
       
       // Pass user metadata so Whop associates it with this checkout session
       const checkoutConfiguration = await whopSdk.checkoutConfigurations.create({

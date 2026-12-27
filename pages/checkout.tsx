@@ -8,7 +8,9 @@ import { StarField } from '@/components/StarField';
 import { PaymentLoadingSpinner } from '@/components/PaymentLoadingSpinner';
 import { CHRISTMAS_THEME_ENABLED, CHRISTMAS_PROMO } from '@/config/seasonalTheme';
 
-const DEFAULT_PLAN_ID = process.env.NEXT_PUBLIC_WHOP_PLAN_ID || 'plan_7qAMgNloxfoE3';
+const DEFAULT_PLAN_ID = CHRISTMAS_THEME_ENABLED
+  ? CHRISTMAS_PROMO.monthlyPlanId
+  : process.env.NEXT_PUBLIC_WHOP_PLAN_ID || 'plan_7qAMgNloxfoE3';
 
 // Dynamically import WhopElementsCheckout so that it only loads in browser
 const WhopElementsCheckout = dynamic(
