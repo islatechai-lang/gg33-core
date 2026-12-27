@@ -17,6 +17,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '@/context/AuthContext';
+import { CHRISTMAS_THEME_ENABLED } from '@/config/seasonalTheme';
 import {
   Compass,
   Home,
@@ -30,6 +31,7 @@ import {
   Share2,
   User,
   LayoutGrid,
+  Snowflake,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -139,10 +141,16 @@ export function Navigation() {
               ) : (
                 <Button
                   onClick={handleUpgradeClick}
-                  className="bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-zinc-950 font-black text-[11px] sm:text-xs h-8 px-3 sm:px-4 rounded-full shadow-md active:scale-95 transition-all cursor-pointer"
+                  className={cn(
+                    "font-black text-[11px] sm:text-xs h-8 px-3 sm:px-4 rounded-full shadow-md active:scale-95 transition-all cursor-pointer gap-1.5",
+                    CHRISTMAS_THEME_ENABLED
+                      ? "bg-gradient-to-r from-red-600 via-red-500 to-amber-500 hover:from-red-500 hover:to-amber-400 text-white shadow-red-600/25 border border-amber-300/30"
+                      : "bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-zinc-950"
+                  )}
                   data-testid="button-upgrade"
                 >
-                  Upgrade
+                  {CHRISTMAS_THEME_ENABLED && <Snowflake className="w-3.5 h-3.5 text-amber-100" />}
+                  <span>{CHRISTMAS_THEME_ENABLED ? '50% Off Upgrade' : 'Upgrade'}</span>
                 </Button>
               )}
 

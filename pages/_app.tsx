@@ -6,6 +6,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { Toaster as Sonner } from "sonner";
 import { AuthProvider } from "@/context/AuthContext";
 import { PageTracker } from "@/components/PageTracker";
+import { ChristmasOverlay } from "@/components/ChristmasOverlay";
 import "@/index.css";
 
 export default function App({ Component, pageProps }: AppProps) {
@@ -14,7 +15,8 @@ export default function App({ Component, pageProps }: AppProps) {
       <AuthProvider>
         <TooltipProvider>
           <PageTracker />
-          <div className="dark min-h-screen bg-background">
+          <div className="dark min-h-screen bg-background relative">
+            <ChristmasOverlay />
             <Component {...pageProps} />
           </div>
           <Toaster />

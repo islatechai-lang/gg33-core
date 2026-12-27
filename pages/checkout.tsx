@@ -6,6 +6,7 @@ import { apiRequest } from '@/lib/queryClient';
 import { useAuth } from '@/context/AuthContext';
 import { StarField } from '@/components/StarField';
 import { PaymentLoadingSpinner } from '@/components/PaymentLoadingSpinner';
+import { CHRISTMAS_THEME_ENABLED, CHRISTMAS_PROMO } from '@/config/seasonalTheme';
 
 const DEFAULT_PLAN_ID = process.env.NEXT_PUBLIC_WHOP_PLAN_ID || 'plan_7qAMgNloxfoE3';
 
@@ -28,7 +29,9 @@ export default function CheckoutPage() {
       : DEFAULT_PLAN_ID;
   const isYearly = router.query.billing === 'yearly';
   const planTitle = isYearly ? 'GG33 Pro Yearly' : 'GG33 Pro Monthly';
-  const billingLabel = isYearly ? '$119.88 / year' : '$17.88 / month';
+  const billingLabel = isYearly
+    ? `$${(CHRISTMAS_THEME_ENABLED ? CHRISTMAS_PROMO.yearlyPrice : 119.88).toFixed(2)} / year`
+    : `$${(CHRISTMAS_THEME_ENABLED ? CHRISTMAS_PROMO.monthlyPrice : 17.88).toFixed(2)} / month`;
   const directCheckoutUrl = `https://whop.com/checkout/${queryPlanId}`;
 
   useEffect(() => {
@@ -77,7 +80,13 @@ export default function CheckoutPage() {
                 {planTitle}
               </h1>
               <p className="text-xs text-zinc-400 mt-0.5">
-                {isYearly ? 'Billed annually • Save 44%' : '3-day free trial • Cancel anytime'}
+                {CHRISTMAS_THEME_ENABLED
+                  ? isYearly
+                    ? 'Christmas Sale • 50% Off Yearly'
+                    : 'Christmas Sale • 50% Off • 3-day free trial'
+                  : isYearly
+                    ? 'Billed annually • Save 44%'
+                    : '3-day free trial • Cancel anytime'}
               </p>
             </div>
             <div className="text-right flex-shrink-0">

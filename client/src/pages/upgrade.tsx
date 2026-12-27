@@ -3,12 +3,11 @@ import { useRouter } from 'next/router';
 import { StarField } from '@/components/StarField';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/context/AuthContext';
+import { CHRISTMAS_THEME_ENABLED, CHRISTMAS_PROMO } from '@/config/seasonalTheme';
 import {
   Crown,
   Check,
-  Sparkles,
   ArrowLeft,
-  ArrowRight,
   ShieldCheck,
   Loader2,
   Compass,
@@ -19,6 +18,8 @@ import {
   Sun,
   Hash,
   Orbit,
+  Snowflake,
+  Gift,
 } from 'lucide-react';
 
 export const MONTHLY_PLAN_ID =
@@ -26,8 +27,12 @@ export const MONTHLY_PLAN_ID =
 export const YEARLY_PLAN_ID =
   process.env.NEXT_PUBLIC_WHOP_YEARLY_PLAN_ID || 'plan_2HnIpxEpoxN6M';
 
-export const MONTHLY_PRICE = 17.88;
-export const YEARLY_PRICE = 119.88;
+export const MONTHLY_PRICE = CHRISTMAS_THEME_ENABLED
+  ? CHRISTMAS_PROMO.monthlyPrice
+  : 17.88;
+export const YEARLY_PRICE = CHRISTMAS_THEME_ENABLED
+  ? CHRISTMAS_PROMO.yearlyPrice
+  : 119.88;
 
 const benefits = [
   {
@@ -139,16 +144,43 @@ export default function UpgradePage() {
             <span>Back</span>
           </button>
 
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/25 text-amber-300">
-            <Crown className="w-3.5 h-3.5 text-amber-400" />
+          <div
+            className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full border ${
+              CHRISTMAS_THEME_ENABLED
+                ? 'bg-red-500/15 border-red-400/35 text-red-200'
+                : 'bg-amber-500/10 border-amber-500/25 text-amber-300'
+            }`}
+          >
+            {CHRISTMAS_THEME_ENABLED ? (
+              <Gift className="w-3.5 h-3.5 text-amber-300" />
+            ) : (
+              <Crown className="w-3.5 h-3.5 text-amber-400" />
+            )}
             <span className="text-[11px] font-bold tracking-widest uppercase">
-              GG33 Pro
+              {CHRISTMAS_THEME_ENABLED ? CHRISTMAS_PROMO.badge : 'GG33 Pro'}
             </span>
           </div>
         </div>
 
         {/* Luxury Hero & Plan Selector */}
-        <section className="relative rounded-3xl overflow-hidden border border-amber-500/20 bg-zinc-950/90 shadow-[0_24px_80px_rgba(0,0,0,0.85)]">
+        <section
+          className={`relative rounded-3xl overflow-hidden border bg-zinc-950/90 shadow-[0_24px_80px_rgba(0,0,0,0.85)] ${
+            CHRISTMAS_THEME_ENABLED
+              ? 'border-red-500/30 shadow-[0_24px_80px_rgba(127,29,29,0.22)]'
+              : 'border-amber-500/20'
+          }`}
+        >
+          {/* Limited-Time Christmas Sale Banner */}
+          {CHRISTMAS_THEME_ENABLED && (
+            <div className="bg-gradient-to-r from-red-700/90 via-red-600/90 to-emerald-700/90 border-b border-amber-300/25 px-4 py-2 flex items-center justify-center gap-2 text-center">
+              <Snowflake className="w-3.5 h-3.5 text-white/90 animate-spin" style={{ animationDuration: '8s' }} />
+              <span className="text-[11px] sm:text-xs font-extrabold tracking-wide text-white uppercase">
+                {CHRISTMAS_PROMO.discountLabel} • {CHRISTMAS_PROMO.tagline}
+              </span>
+              <Snowflake className="w-3.5 h-3.5 text-white/90 animate-spin" style={{ animationDuration: '8s' }} />
+            </div>
+          )}
+
           {/* Clean Centered Celestial Artwork */}
           <div className="relative h-48 sm:h-64 w-full overflow-hidden bg-[#050507]">
             <img
@@ -163,12 +195,21 @@ export default function UpgradePage() {
           {/* Copy + Stacked Plan Selector */}
           <div className="px-5 pb-7 pt-2 sm:px-8 sm:pb-8 space-y-6 -mt-6 relative z-10">
             <div className="text-center max-w-md mx-auto space-y-2">
-              <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight bg-gradient-to-b from-white via-zinc-100 to-amber-200/90 bg-clip-text text-transparent">
-                Unlock Your Full Cosmic Blueprint
+              <h1
+                className={`text-2xl sm:text-3xl font-extrabold tracking-tight bg-clip-text text-transparent ${
+                  CHRISTMAS_THEME_ENABLED
+                    ? 'bg-gradient-to-b from-white via-amber-100 to-amber-300'
+                    : 'bg-gradient-to-b from-white via-zinc-100 to-amber-200/90'
+                }`}
+              >
+                {CHRISTMAS_THEME_ENABLED
+                  ? CHRISTMAS_PROMO.headline
+                  : 'Unlock Your Full Cosmic Blueprint'}
               </h1>
               <p className="text-xs sm:text-sm text-zinc-400 leading-relaxed">
-                Unlimited access to CoreChats AI, full natal &amp; compatibility
-                charts, 22,000+ cues, and daily personalized readings.
+                {CHRISTMAS_THEME_ENABLED
+                  ? CHRISTMAS_PROMO.subheadline
+                  : 'Unlimited access to CoreChats AI, full natal & compatibility charts, 22,000+ cues, and daily personalized readings.'}
               </p>
             </div>
 
@@ -180,26 +221,41 @@ export default function UpgradePage() {
                 onClick={() => setBillingCycle('yearly')}
                 className={`w-full text-left relative rounded-2xl p-4 sm:p-5 transition-all duration-200 border cursor-pointer ${
                   billingCycle === 'yearly'
-                    ? 'bg-gradient-to-r from-amber-500/15 via-zinc-900/95 to-zinc-950 border-amber-400/75 shadow-[0_0_28px_rgba(245,158,11,0.16)]'
+                    ? CHRISTMAS_THEME_ENABLED
+                      ? 'bg-gradient-to-r from-red-600/20 via-zinc-900/95 to-emerald-600/15 border-amber-400/80 shadow-[0_0_28px_rgba(245,158,11,0.18)]'
+                      : 'bg-gradient-to-r from-amber-500/15 via-zinc-900/95 to-zinc-950 border-amber-400/75 shadow-[0_0_28px_rgba(245,158,11,0.16)]'
                     : 'bg-zinc-900/45 border-zinc-800/90 hover:border-zinc-700'
                 }`}
               >
                 <div className="flex items-center justify-between gap-4">
                   <div className="space-y-1">
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2 flex-wrap">
                       <span className="text-sm font-bold text-zinc-100">
                         Yearly Access
                       </span>
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/35">
-                        Save 44%
+                      <span
+                        className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+                          CHRISTMAS_THEME_ENABLED
+                            ? 'bg-red-500/20 text-red-300 border-red-400/40'
+                            : 'bg-amber-500/20 text-amber-300 border-amber-500/35'
+                        }`}
+                      >
+                        {CHRISTMAS_THEME_ENABLED ? '50% OFF • Best Value' : 'Save 44%'}
                       </span>
                     </div>
                     <p className="text-xs text-zinc-400">
-                      Only $9.99/mo equivalent • Billed annually
+                      {CHRISTMAS_THEME_ENABLED
+                        ? 'Only $5.00/mo equivalent • Billed annually'
+                        : 'Only $9.99/mo equivalent • Billed annually'}
                     </p>
                   </div>
 
                   <div className="text-right flex-shrink-0">
+                    {CHRISTMAS_THEME_ENABLED && (
+                      <div className="text-[11px] text-zinc-500 line-through font-medium">
+                        ${CHRISTMAS_PROMO.yearlyOriginal.toFixed(2)}/yr
+                      </div>
+                    )}
                     <div className="flex items-baseline justify-end gap-1">
                       <span className="text-2xl sm:text-3xl font-black text-white">
                         ${YEARLY_PRICE.toFixed(2)}
@@ -216,16 +272,23 @@ export default function UpgradePage() {
                 onClick={() => setBillingCycle('monthly')}
                 className={`w-full text-left relative rounded-2xl p-4 sm:p-5 transition-all duration-200 border cursor-pointer ${
                   billingCycle === 'monthly'
-                    ? 'bg-gradient-to-r from-amber-500/15 via-zinc-900/95 to-zinc-950 border-amber-400/75 shadow-[0_0_28px_rgba(245,158,11,0.16)]'
+                    ? CHRISTMAS_THEME_ENABLED
+                      ? 'bg-gradient-to-r from-red-600/20 via-zinc-900/95 to-emerald-600/15 border-amber-400/80 shadow-[0_0_28px_rgba(245,158,11,0.18)]'
+                      : 'bg-gradient-to-r from-amber-500/15 via-zinc-900/95 to-zinc-950 border-amber-400/75 shadow-[0_0_28px_rgba(245,158,11,0.16)]'
                     : 'bg-zinc-900/45 border-zinc-800/90 hover:border-zinc-700'
                 }`}
               >
                 <div className="flex items-center justify-between gap-4">
                   <div className="space-y-1">
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2 flex-wrap">
                       <span className="text-sm font-bold text-zinc-100">
                         Monthly Access
                       </span>
+                      {CHRISTMAS_THEME_ENABLED && (
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-500/20 text-red-300 border border-red-400/40">
+                          50% OFF
+                        </span>
+                      )}
                       <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
                         3-Day Free Trial
                       </span>
@@ -236,6 +299,11 @@ export default function UpgradePage() {
                   </div>
 
                   <div className="text-right flex-shrink-0">
+                    {CHRISTMAS_THEME_ENABLED && (
+                      <div className="text-[11px] text-zinc-500 line-through font-medium">
+                        ${CHRISTMAS_PROMO.monthlyOriginal.toFixed(2)}/mo
+                      </div>
+                    )}
                     <div className="flex items-baseline justify-end gap-1">
                       <span className="text-2xl sm:text-3xl font-black text-white">
                         ${MONTHLY_PRICE.toFixed(2)}
@@ -293,17 +361,23 @@ export default function UpgradePage() {
           <Button
             onClick={handleProceedToCheckout}
             disabled={isNavigating}
-            className="w-full h-14 sm:h-16 py-4 px-6 text-lg sm:text-xl font-black tracking-tight bg-gradient-to-r from-amber-400 via-amber-500 to-amber-600 hover:from-amber-300 hover:via-amber-400 hover:to-amber-500 text-zinc-950 shadow-[0_4px_28px_rgba(245,158,11,0.38)] hover:shadow-[0_6px_34px_rgba(245,158,11,0.55)] rounded-2xl flex items-center justify-center transition-all duration-200 active:scale-[0.98] border-none cursor-pointer disabled:opacity-90"
+            className={`w-full h-14 sm:h-16 py-4 px-6 text-lg sm:text-xl font-black tracking-tight rounded-2xl flex items-center justify-center transition-all duration-200 active:scale-[0.98] border-none cursor-pointer disabled:opacity-90 ${
+              CHRISTMAS_THEME_ENABLED
+                ? 'bg-gradient-to-r from-red-600 via-red-500 to-amber-500 hover:from-red-500 hover:via-red-400 hover:to-amber-400 text-white shadow-[0_4px_28px_rgba(220,38,38,0.42)] hover:shadow-[0_6px_34px_rgba(220,38,38,0.6)]'
+                : 'bg-gradient-to-r from-amber-400 via-amber-500 to-amber-600 hover:from-amber-300 hover:via-amber-400 hover:to-amber-500 text-zinc-950 shadow-[0_4px_28px_rgba(245,158,11,0.38)] hover:shadow-[0_6px_34px_rgba(245,158,11,0.55)]'
+            }`}
           >
             {isNavigating ? (
               <span className="inline-flex items-center gap-2.5">
-                <Loader2 className="w-5 h-5 animate-spin text-zinc-950" />
+                <Loader2 className={`w-5 h-5 animate-spin ${CHRISTMAS_THEME_ENABLED ? 'text-white' : 'text-zinc-950'}`} />
                 <span>Opening Secure Checkout...</span>
               </span>
             ) : (
               <span>
                 {billingCycle === 'yearly'
-                  ? 'Get Yearly Pro'
+                  ? CHRISTMAS_THEME_ENABLED
+                    ? 'Claim 50% Off Yearly'
+                    : 'Get Yearly Pro'
                   : 'Start 3-Day Free Trial'}
               </span>
             )}
