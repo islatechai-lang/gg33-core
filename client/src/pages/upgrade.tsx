@@ -364,7 +364,78 @@ export default function UpgradePage() {
       </main>
 
       {/* Sticky Always-Visible Bottom CTA Bar (never overlays bottom content) */}
-      <div className="sticky bottom-0 z-40 w-full bg-[#050507]/95 backdrop-blur-xl border-t border-zinc-800/80 px-4 pt-3 pb-4 sm:py-4 shadow-[0_-12px_40px_rgba(0,0,0,0.85)]">
+      <div className="sticky bottom-0 z-40 w-full bg-[#050507]/95 backdrop-blur-xl border-t border-zinc-800/80 px-4 pt-3 pb-4 sm:py-4 shadow-[0_-12px_40px_rgba(0,0,0,0.85)] relative">
+        {CHRISTMAS_THEME_ENABLED && (
+          <div
+            className="pointer-events-none select-none absolute -top-[58px] left-1/2 -translate-x-1/2 flex items-end justify-center gap-1"
+            aria-hidden="true"
+          >
+            <svg
+              width="136"
+              height="64"
+              viewBox="0 0 136 64"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              className="drop-shadow-[0_4px_12px_rgba(255,255,255,0.14)]"
+            >
+              <defs>
+                <radialGradient id="upgSnowGrad" cx="35%" cy="30%" r="68%">
+                  <stop offset="0%" stopColor="#ffffff" />
+                  <stop offset="70%" stopColor="#edf2f7" />
+                  <stop offset="100%" stopColor="#cbd5e1" />
+                </radialGradient>
+              </defs>
+
+              {/* Soft snow mound base */}
+              <path
+                d="M6 64 Q36 52 68 55 Q100 50 130 64 Z"
+                fill="url(#upgSnowGrad)"
+              />
+
+              {/* Left Snowman: 3-tier Deluxe */}
+              <g transform="translate(42, 60) scale(0.62)">
+                <circle cx="0" cy="-16" r="17" fill="url(#upgSnowGrad)" />
+                {/* Stick arms */}
+                <path
+                  d="M-13 -39 L-27 -49 M-23 -46 L-26 -53 M-23 -46 L-30 -45 M13 -39 L27 -49 M23 -46 L26 -53 M23 -46 L30 -45"
+                  stroke="#78350f"
+                  strokeWidth="2.4"
+                  strokeLinecap="round"
+                />
+                <circle cx="0" cy="-40" r="14" fill="url(#upgSnowGrad)" />
+                <circle cx="0" cy="-45" r="1.9" fill="#18181b" />
+                <circle cx="0" cy="-38" r="1.9" fill="#18181b" />
+                <circle cx="0" cy="-31" r="1.9" fill="#18181b" />
+                <rect x="-12" y="-55" width="24" height="5" rx="2.5" fill="#dc2626" />
+                <rect x="4" y="-52" width="4.8" height="13" rx="2.2" fill="#b91c1c" transform="rotate(10 6 -52)" />
+                <circle cx="0" cy="-64" r="11.2" fill="url(#upgSnowGrad)" />
+                <circle cx="-3.8" cy="-66.5" r="1.6" fill="#18181b" />
+                <circle cx="3.8" cy="-66.5" r="1.6" fill="#18181b" />
+                <circle cx="-6.4" cy="-62.5" r="1.7" fill="#fca5a5" fillOpacity="0.55" />
+                <circle cx="6.4" cy="-62.5" r="1.7" fill="#fca5a5" fillOpacity="0.55" />
+                <path d="M0 -63.5 L10 -62 L0 -60.5 Z" fill="#f97316" />
+                <rect x="-13" y="-76" width="26" height="3.2" rx="1.6" fill="#18181b" />
+                <rect x="-8.8" y="-88" width="17.6" height="13" rx="2.2" fill="#18181b" />
+                <rect x="-8.8" y="-78.6" width="17.6" height="2.4" fill="#f59e0b" />
+              </g>
+
+              {/* Right Snowman: 2-tier */}
+              <g transform="translate(94, 60) scale(0.68)">
+                <circle cx="0" cy="-16" r="17" fill="url(#upgSnowGrad)" />
+                <circle cx="0" cy="-21" r="1.9" fill="#18181b" />
+                <circle cx="0" cy="-13" r="1.9" fill="#18181b" />
+                <rect x="-13" y="-34" width="26" height="5.5" rx="2.75" fill="#dc2626" />
+                <rect x="4.5" y="-30" width="5" height="13" rx="2.2" fill="#b91c1c" transform="rotate(8 7 -30)" />
+                <circle cx="0" cy="-44" r="12.5" fill="url(#upgSnowGrad)" />
+                <circle cx="-4.2" cy="-46.8" r="1.7" fill="#18181b" />
+                <circle cx="4.2" cy="-46.8" r="1.7" fill="#18181b" />
+                <circle cx="-7.2" cy="-42.5" r="1.9" fill="#fca5a5" fillOpacity="0.55" />
+                <circle cx="7.2" cy="-42.5" r="1.9" fill="#fca5a5" fillOpacity="0.55" />
+                <path d="M0 -43.5 L10.5 -42 L0 -40.5 Z" fill="#f97316" />
+              </g>
+            </svg>
+          </div>
+        )}
         <div className="max-w-2xl mx-auto space-y-2.5">
           <Button
             onClick={handleProceedToCheckout}

@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { useRouter } from 'next/router';
 import { CHRISTMAS_THEME_ENABLED } from '@/config/seasonalTheme';
 
 interface SnowBody {
@@ -36,11 +37,14 @@ interface PuffParticle {
  *     3 + 1 -> Breaks & scatters into flying snow particles, adding snow back to the bank!
  */
 export function InteractiveSnowBank() {
+  const router = useRouter();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const hitStripRef = useRef<HTMLDivElement>(null);
+  const isHiddenRoute =
+    router.pathname === '/upgrade' || router.pathname === '/checkout';
 
   useEffect(() => {
-    if (!CHRISTMAS_THEME_ENABLED) return;
+    if (!CHRISTMAS_THEME_ENABLED || isHiddenRoute) return;
 
     const canvas = canvasRef.current;
     const hitStrip = hitStripRef.current;
@@ -73,30 +77,22 @@ export function InteractiveSnowBank() {
     const seedSnowmen = () => {
       bodies.length = 0;
       const isMobile = width < 640;
-      const sf = isMobile ? 0.62 : 0.92;
+      const sf = isMobile ? 0.68 : 0.94;
 
-      // 2 snowmen on the left
+      // 1 snowman on the left
       const leftPlacements: Array<{ ratio: number; tier: 2 | 3 }> = isMobile
-        ? [
-            { ratio: 0.08, tier: 3 },
-            { ratio: 0.21, tier: 2 },
-          ]
-        : [
-            { ratio: 0.06, tier: 3 },
-            { ratio: 0.145, tier: 2 },
-          ];
+        ? [{ ratio: 0.11, tier: 3 }]
+        : [{ ratio: 0.075, tier: 3 }];
 
-      // 3 snowmen on the right
+      // 2 snowmen on the right
       const rightPlacements: Array<{ ratio: number; tier: 2 | 3 }> = isMobile
         ? [
-            { ratio: 0.72, tier: 2 },
-            { ratio: 0.83, tier: 3 },
-            { ratio: 0.935, tier: 2 },
+            { ratio: 0.78, tier: 2 },
+            { ratio: 0.91, tier: 3 },
           ]
         : [
-            { ratio: 0.79, tier: 2 },
-            { ratio: 0.865, tier: 3 },
-            { ratio: 0.94, tier: 2 },
+            { ratio: 0.84, tier: 2 },
+            { ratio: 0.925, tier: 3 },
           ];
 
       [...leftPlacements, ...rightPlacements].forEach((p) => {
@@ -567,9 +563,9 @@ export function InteractiveSnowBank() {
       window.removeEventListener('pointercancel', handlePointerUp);
       cancelAnimationFrame(rafId);
     };
-  }, []);
+  }, [isHiddenRoute]);
 
-  if (!CHRISTMAS_THEME_ENABLED) return null;
+  if (!CHRISTMAS_THEME_ENABLED || isHiddenRoute) return null;
 
   return (
     <>
