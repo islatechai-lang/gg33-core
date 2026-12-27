@@ -172,12 +172,20 @@ export default function UpgradePage() {
         >
           {/* Limited-Time Christmas Sale Banner */}
           {CHRISTMAS_THEME_ENABLED && (
-            <div className="bg-gradient-to-r from-red-700/90 via-red-600/90 to-emerald-700/90 border-b border-amber-300/25 px-4 py-2 flex items-center justify-center gap-2 text-center">
-              <Snowflake className="w-3.5 h-3.5 text-white/90 animate-spin" style={{ animationDuration: '8s' }} />
-              <span className="text-[11px] sm:text-xs font-extrabold tracking-wide text-white uppercase">
+            <div className="relative bg-gradient-to-r from-red-700/95 via-red-600/95 to-emerald-700/95 border-b border-amber-300/30 px-4 py-2.5 flex items-center justify-center gap-2 text-center overflow-hidden">
+              {/* Subtle frosted snow-cap drift along the top edge */}
+              <div
+                className="pointer-events-none absolute top-0 inset-x-0 h-1.5 opacity-85"
+                style={{
+                  background:
+                    'radial-gradient(ellipse 14% 100% at 8% 0%, #f8fafc 60%, transparent 70%), radial-gradient(ellipse 18% 100% at 28% 0%, #f8fafc 65%, transparent 75%), radial-gradient(ellipse 15% 100% at 52% 0%, #f8fafc 65%, transparent 75%), radial-gradient(ellipse 19% 100% at 76% 0%, #f8fafc 65%, transparent 75%), radial-gradient(ellipse 14% 100% at 94% 0%, #f8fafc 60%, transparent 70%)',
+                }}
+              />
+              <Snowflake className="w-3.5 h-3.5 text-white/95 animate-spin" style={{ animationDuration: '8s' }} />
+              <span className="text-[11px] sm:text-xs font-extrabold tracking-wide text-white uppercase drop-shadow-sm">
                 {CHRISTMAS_PROMO.discountLabel} • {CHRISTMAS_PROMO.tagline}
               </span>
-              <Snowflake className="w-3.5 h-3.5 text-white/90 animate-spin" style={{ animationDuration: '8s' }} />
+              <Snowflake className="w-3.5 h-3.5 text-white/95 animate-spin" style={{ animationDuration: '8s' }} />
             </div>
           )}
 
